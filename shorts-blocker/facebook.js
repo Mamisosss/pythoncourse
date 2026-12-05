@@ -1,8 +1,15 @@
 // Facebook's class names are random and change often, so everything here keys
-// off things that stay stable: reel URLs (/reel/..., /reels/...) and ARIA roles.
+// off things that stay stable: reel URLs (/reel/..., /reels/...), ARIA roles
+// and labels ("Reels" carousel, "Reel par …" / "Reel by …" links).
 const ROOT_CLASS = "rb-on";
 const HIDDEN_ATTR = "data-rb-hidden";
-const REEL_LINK = 'a[href*="/reel/"], a[href*="/reels/"], a[href*="/reels_tab"]';
+const REEL_SELECTOR = [
+  'a[href*="/reel/"]',
+  'a[href*="/reels/"]',
+  'a[href*="/reels_tab"]',
+  'a[aria-label^="Reel "]',
+  '[aria-label="Reels"]',
+].join(", ");
 
 let enabled = true;
 
@@ -13,7 +20,7 @@ function isReelsPage() {
 // Mark whatever holds a reel link: the whole post in the feed (this also
 // catches the "Reels" carousel), the menu entry in a sidebar, or else the link.
 function markReels(root) {
-  root.querySelectorAll(REEL_LINK).forEach((a) => {
+  root.querySelectorAll(REEL_SELECTOR).forEach((a) => {
     const target =
       a.closest('[role="feed"] > div') ||
       a.closest('[role="article"]') ||
@@ -44,6 +51,8 @@ new MutationObserver(() => {
 window.addEventListener("popstate", apply);
 let lastPath = location.pathname;
 setInterval(() => {
+  // Facebook rewrites <html class="..."> on its own; put our class back.
+  if (enabled && !document.documentElement.classList.contains(ROOT_CLASS)) apply();
   if (location.pathname !== lastPath) {
     lastPath = location.pathname;
     apply();
