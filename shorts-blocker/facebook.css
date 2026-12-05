@@ -1,0 +1,5 @@
+/* Scoped to html.rb-on so toggling off brings the reels back instantly. */
+html.rb-on [data-rb-hidden],
+html.rb-on a[aria-label="Reels"] {
+  display: none !important;
+}

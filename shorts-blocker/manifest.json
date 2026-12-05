@@ -1,18 +1,24 @@
 {
   "manifest_version": 3,
-  "name": "Shorts Blocker",
-  "version": "1.0.0",
-  "description": "Blocks YouTube Shorts only. Toggle on/off from the popup.",
+  "name": "Shorts & Reels Blocker",
+  "version": "1.1.0",
+  "description": "Blocks YouTube Shorts and Facebook Reels. Toggle each on/off from the popup.",
   "permissions": ["storage"],
   "action": {
-    "default_title": "Shorts Blocker",
+    "default_title": "Shorts & Reels Blocker",
     "default_popup": "popup.html"
   },
   "content_scripts": [
     {
       "matches": ["*://www.youtube.com/*", "*://m.youtube.com/*"],
-      "css": ["content.css"],
-      "js": ["content.js"],
+      "css": ["overlay.css", "youtube.css"],
+      "js": ["overlay.js", "youtube.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["*://www.facebook.com/*", "*://web.facebook.com/*", "*://m.facebook.com/*"],
+      "css": ["overlay.css", "facebook.css"],
+      "js": ["overlay.js", "facebook.js"],
       "run_at": "document_start"
     }
   ],

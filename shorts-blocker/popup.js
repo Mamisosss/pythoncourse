@@ -1,17 +1,17 @@
-const btn = document.getElementById("toggle");
-const status = document.getElementById("status");
+const buttons = document.querySelectorAll("button[data-key]");
 
-function render(enabled) {
-  btn.textContent = enabled ? "Blocking: ON" : "Blocking: OFF";
+function render(btn, enabled) {
+  btn.textContent = `${btn.dataset.label}: ${enabled ? "BLOCKED" : "allowed"}`;
   btn.className = enabled ? "on" : "off";
-  status.textContent = enabled ? "Shorts are hidden." : "Shorts are visible.";
 }
 
-chrome.storage.local.get({ enabled: true }, (s) => render(s.enabled));
-
-btn.addEventListener("click", () => {
-  chrome.storage.local.get({ enabled: true }, (s) => {
-    const enabled = !s.enabled;
-    chrome.storage.local.set({ enabled }, () => render(enabled));
+buttons.forEach((btn) => {
+  const key = btn.dataset.key;
+  chrome.storage.local.get({ [key]: true }, (s) => render(btn, s[key]));
+  btn.addEventListener("click", () => {
+    chrome.storage.local.get({ [key]: true }, (s) => {
+      const enabled = !s[key];
+      chrome.storage.local.set({ [key]: enabled }, () => render(btn, enabled));
+    });
   });
 });
